@@ -255,7 +255,6 @@
 </head>
 <body>
 
-<!-- Картинка Hello Kitty (в той же папке, без img/) -->
 <div class="kitty-fixed" id="kittyFixed">
   <div class="kitty-bubble" id="kittyBubble">Привет! Я помогу тебе! 💖</div>
   <img src="hello_kytty.png" alt="Hello Kitty" class="kitty-img" id="kittyImg">
@@ -264,7 +263,6 @@
 <div class="app" id="app"></div>
 
 <script>
-/* ========== 1. ФРАЗЫ КИТТИ ========== */
 const praisePhrases = [
   "Молодец! Так держать! 💖",
   "Ты умница! 🎀",
@@ -282,7 +280,6 @@ const supportPhrases = [
 ];
 
 let bubbleTimer = null;
-
 function showKittyPhrase(text, duration = 3000) {
   const bubble = document.getElementById('kittyBubble');
   if (!bubble) return;
@@ -291,14 +288,9 @@ function showKittyPhrase(text, duration = 3000) {
   clearTimeout(bubbleTimer);
   bubbleTimer = setTimeout(() => bubble.classList.remove('show'), duration);
 }
-function kittyPraise() {
-  showKittyPhrase(praisePhrases[Math.floor(Math.random() * praisePhrases.length)]);
-}
-function kittySupport() {
-  showKittyPhrase(supportPhrases[Math.floor(Math.random() * supportPhrases.length)], 4000);
-}
+function kittyPraise() { showKittyPhrase(praisePhrases[Math.floor(Math.random() * praisePhrases.length)]); }
+function kittySupport() { showKittyPhrase(supportPhrases[Math.floor(Math.random() * supportPhrases.length)], 4000); }
 
-/* ========== 2. УТИЛИТЫ И ПУЛЫ ========== */
 const rand = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
 
@@ -325,7 +317,6 @@ function buildOptions(correctText, wrongPool) {
   ]);
 }
 
-/* ========== 3. ГЕНЕРАТОРЫ 9 ТИПОВ ========== */
 function gen1(){const ox=rand(basicOxides);return{prompt:"Основный оксид + вода → ?",reaction:`${ox.f} + H₂O → ?`,options:buildOptions("Щёлочь (основание)",wrongAnswers.base)};}
 function gen2(){const ox=rand(basicOxides),ac=rand(acids);return{prompt:"Основный оксид + кислота → ?",reaction:`${ox.f} + ${ac.f} → ?`,options:buildOptions("Соль и вода",wrongAnswers.saltWater)};}
 function gen3(){const bo=rand(basicOxides),ao=rand(acidOxides);return{prompt:"Основный оксид + кислотный оксид → ?",reaction:`${bo.f} + ${ao.f} → ?`,options:buildOptions("Соль",wrongAnswers.salt)};}
@@ -339,11 +330,9 @@ function gen9(){const am=rand(amphotericOxides),bo=rand(basicOxides);return{prom
 const generators = [gen1,gen2,gen3,gen4,gen5,gen6,gen7,gen8,gen9];
 const generateQuestion = i => generators[i % generators.length]();
 
-/* ========== 4. СОСТОЯНИЕ ========== */
 const state = { mode:null, index:0, answered:false, total:0, correct:0, mistakes:[], currentQuestion:null };
 const app = document.getElementById('app');
 
-/* ========== 5. МЕНЮ ========== */
 function renderMenu() {
   app.innerHTML = `
     <h1>Hello Kitty</h1>
@@ -362,7 +351,6 @@ function renderMenu() {
   showKittyPhrase("Выбирай режим, я рядом! 💖", 3000);
 }
 
-/* ========== 6. СТАРТ ========== */
 function startGame(mode) {
   state.mode = mode;
   state.index = 0;
@@ -374,7 +362,6 @@ function startGame(mode) {
   renderQuestion();
 }
 
-/* ========== 7. ВОПРОС ========== */
 function renderQuestion() {
   if (state.mode === 'normal' && state.index >= generators.length) return renderResult();
 
@@ -421,7 +408,6 @@ function renderQuestion() {
   `;
 }
 
-/* ========== 8. ВЫБОР ========== */
 function choose(i) {
   if (state.answered) return;
   state.answered = true;
@@ -461,11 +447,9 @@ function choose(i) {
   nextBtn.disabled = false;
 }
 
-/* ========== 9. ДАЛЕЕ ========== */
 function next() { state.index++; renderQuestion(); }
 function finishEndless() { renderResult(); }
 
-/* ========== 10. РЕЗУЛЬТАТ ========== */
 function renderResult() {
   const total = state.total;
   const correct = state.correct;
@@ -502,4 +486,12 @@ function renderResult() {
       <div class="pct">${pct}%</div>
       <p>${msg}</p>
       ${mistakesHtml}
-      <but
+      <button class="btn" onclick="startGame('normal')">🎀 Обычный режим</button>
+      <button class="btn secondary" onclick="startGame('endless')">💖 Бесконечный режим</button>
+      <button class="btn secondary" onclick="renderMenu()">🏠 В меню</button>
+    </div>
+  `;
+
+  if (pct === 100) showKittyPhrase("Ты супер! 100%! 🎉🎀", 5000);
+  else if (pct >= 70) showKittyPhrase("Отличный результат! Молодец! 💖", 5000);
+  else showKittyPhrase("Не грусти! Попробуй ещё, у тебя пол
